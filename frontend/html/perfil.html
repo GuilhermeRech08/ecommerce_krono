@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minha conta | Krono</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/config.js" defer></script>
+<script src="../js/api.js" defer></script>
+<script src="../js/perfil.js" defer></script>
+</head>
+<body data-pagina="perfil">
+<div id="topo"></div>
+<main>
+<div class="wrap caixa-form caixa-form--larga">
+  <div class="pagina-titulo"><h1>Minha conta</h1></div>
+  <form id="form" novalidate>
+    <div class="linha2">
+      <div class="campo"><label for="nome">Nome completo</label><input id="nome" required></div>
+      <div class="campo"><label for="email">E-mail</label><input id="email" type="email" required></div>
+    </div>
+    <div class="linha2">
+      <div class="campo"><label for="cpf">CPF</label><input id="cpf" required><div class="erro-campo" id="erroCpf"></div></div>
+      <div class="campo"><label for="telefone">Telefone</label><input id="telefone" type="tel"></div>
+    </div>
+    <button class="btn" type="submit">Salvar alterações</button>
+    <div id="msg" class="msg" role="alert"></div>
+  </form>
+  <hr class="costura" style="margin:32px 0">
+  <h2 style="margin-bottom:16px">Alterar senha</h2>
+  <form id="formSenha" novalidate>
+    <div class="campo"><label for="novaSenha">Nova senha (mínimo 6 caracteres)</label><input id="novaSenha" type="password" autocomplete="new-password"></div>
+    <button class="btn btn--claro" type="submit">Alterar senha</button>
+    <div id="msgSenha" class="msg" role="alert"></div>
+  </form>
+  <hr class="costura" style="margin:32px 0">
+  <h2 style="margin-bottom:16px">Endereços</h2>
+  <div id="enderecos"></div>
+  <form id="formEnd" novalidate style="margin-top:24px">
+    <h3 style="margin-bottom:12px">Adicionar endereço</h3>
+    <div class="linha2"><div class="campo"><label for="eCep">CEP</label><input id="eCep" inputmode="numeric" placeholder="00000-000"></div><div class="campo"><label for="eRua">Rua</label><input id="eRua"></div></div>
+    <div class="linha3"><div class="campo"><label for="eNumero">Número</label><input id="eNumero"></div><div class="campo"><label for="eComp">Complemento</label><input id="eComp"></div><div class="campo"><label for="eBairro">Bairro</label><input id="eBairro"></div></div>
+    <div class="linha2"><div class="campo"><label for="eCidade">Cidade</label><input id="eCidade"></div><div class="campo"><label for="eUf">UF</label><input id="eUf" maxlength="2"></div></div>
+    <div class="campo"><label><input type="checkbox" id="ePrincipal" style="width:auto;margin-right:8px">Usar como endereço principal</label></div>
+    <button class="btn btn--claro" type="submit">Salvar endereço</button>
+    <div id="msgEnd" class="msg" role="alert"></div>
+  </form>
+</div>
+</main>
+<div id="rodape"></div>
+</body>
+</html>

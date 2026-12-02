@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carrinho | Krono</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/config.js" defer></script>
+<script src="../js/api.js" defer></script>
+<script src="../js/carrinho.js" defer></script>
+</head>
+<body data-pagina="carrinho">
+<div id="topo"></div>
+<main>
+<div class="wrap">
+  <div class="migalha" style="margin-bottom:40px"><h1>Carrinho</h1><span>Frete segurado grátis</span></div>
+  <div id="vazio" class="vazio" hidden>Seu carrinho está vazio. <a href="catalogo.html">Ver os relógios</a></div>
+  <div id="confirmacao" hidden></div>
+  <div class="carrinho" id="conteudo" hidden>
+    <section id="itens" aria-label="Itens do carrinho"></section>
+    <aside class="resumo">
+      <h2>Resumo</h2>
+      <div class="campo" style="margin-top:16px"><label for="cupom">Cupom de desconto</label>
+        <div class="linha-cep"><input id="cupom" placeholder="Código" autocomplete="off"><button class="btn btn--claro" id="aplicarCupom" type="button">Aplicar</button></div>
+        <div id="msgCupom" class="msg"></div></div>
+      <div class="campo"><label for="pagamento">Forma de pagamento</label>
+        <select id="pagamento"><option value="PIX">PIX (5% de desconto)</option><option value="CARTAO">Cartão de crédito</option><option value="BOLETO">Boleto</option></select></div>
+      <div class="campo" id="blocoEnd"><label for="endereco">Endereço de entrega</label><select id="endereco"></select></div>
+      <div id="incentivo" class="incentivo" hidden></div>
+      <dl id="linhas"></dl>
+      <div class="pedido__linha total"><span>Total</span><span id="rTotal"></span></div>
+      <button class="btn btn--bloco" id="finalizar" style="margin-top:16px">Finalizar pedido</button>
+      <div id="msg" class="msg"></div>
+    </aside>
+  </div>
+</div>
+</main>
+<div id="rodape"></div>
+</body>
+</html>

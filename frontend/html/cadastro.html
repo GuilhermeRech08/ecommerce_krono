@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Criar conta | Krono</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/config.js" defer></script>
+<script src="../js/api.js" defer></script>
+<script src="../js/collagem.js" defer></script>
+<script src="../js/cadastro.js" defer></script>
+</head>
+<body data-pagina="cadastro">
+<div id="topo"></div>
+<main>
+<div class="wrap lado-grid"><div class="caixa-form">
+  <div class="pagina-titulo"><h1>Criar conta</h1><p>O endereço é obrigatório: informe o CEP e completamos o restante.</p></div>
+  <form id="form" novalidate>
+    <div class="linha2">
+      <div class="campo"><label for="nome">Nome completo</label><input id="nome" autocomplete="name" required></div>
+      <div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" required></div>
+    </div>
+    <div class="linha2">
+      <div class="campo"><label for="cpf">CPF</label><input id="cpf" inputmode="numeric" placeholder="000.000.000-00" required><div class="erro-campo" id="erroCpf"></div></div>
+      <div class="campo"><label for="telefone">Telefone</label><input id="telefone" type="tel" autocomplete="tel"></div>
+    </div>
+    <div class="linha2">
+      <div class="campo"><label for="senha">Senha (mínimo 6 caracteres)</label><input id="senha" type="password" autocomplete="new-password" required></div>
+      <div class="campo"><label for="senha2">Repita a senha</label><input id="senha2" type="password" autocomplete="new-password" required></div>
+    </div>
+    <h2 style="margin:16px 0">Endereço de entrega</h2>
+    <div class="linha2">
+      <div class="campo"><label for="cep">CEP</label><input id="cep" inputmode="numeric" placeholder="00000-000" required><div class="erro-campo" id="erroCep"></div></div>
+      <div class="campo"><label for="rua">Rua</label><input id="rua" required></div>
+    </div>
+    <div class="linha3">
+      <div class="campo"><label for="numero">Número</label><input id="numero" required></div>
+      <div class="campo"><label for="complemento">Complemento</label><input id="complemento"></div>
+      <div class="campo"><label for="bairro">Bairro</label><input id="bairro" required></div>
+    </div>
+    <div class="linha2">
+      <div class="campo"><label for="cidade">Cidade</label><input id="cidade" required></div>
+      <div class="campo"><label for="uf">UF</label><input id="uf" maxlength="2" required></div>
+    </div>
+    <button class="btn btn--bloco" type="submit">Criar conta</button>
+    <div id="msg" class="msg" role="alert"></div>
+  </form>
+</div>
+<div class="lado" data-colagem="lado"></div></div>
+</main>
+<div id="rodape"></div>
+</body>
+</html>

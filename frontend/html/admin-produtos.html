@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cadastro de produtos | Krono</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/config.js" defer></script>
+<script src="../js/api.js" defer></script>
+<script src="../js/admin-produtos.js" defer></script>
+</head>
+<body data-pagina="admin-produtos">
+<div id="topo"></div>
+<main>
+<div class="wrap">
+  <div class="pagina-titulo"><h1>Cadastro de produtos</h1></div>
+  <div id="adminNav"></div>
+  <div class="admin-grid">
+    <section class="painel">
+      <h2 id="tituloForm" style="margin-bottom:16px">Novo relógio</h2>
+      <div class="preview" id="preview"></div>
+      <form id="form" novalidate>
+        <input type="hidden" id="codProduto">
+        <div class="campo"><label for="nome">Nome</label><input id="nome" required></div>
+        <div class="linha2"><div class="campo"><label for="referencia">Referência</label><input id="referencia" required></div><div class="campo"><label for="preco">Preço (R$)</label><input id="preco" type="number" min="0" step="0.01" required></div></div>
+        <div class="linha2"><div class="campo"><label for="codCategoria">Categoria</label><select id="codCategoria"></select></div><div class="campo"><label for="codMarca">Marca</label><select id="codMarca"></select></div></div>
+        <div class="linha2"><div class="campo"><label for="movimento">Movimento</label><select id="movimento"><option value="AUTOMATICO">Automático</option><option value="MANUAL">Manual</option><option value="QUARTZO">Quartzo</option></select></div><div class="campo"><label for="materialCaixa">Material da caixa</label><input id="materialCaixa"></div></div>
+        <div class="linha2"><div class="campo"><label for="diametroMm">Diâmetro (mm)</label><input id="diametroMm" type="number" min="0"></div><div class="campo"><label for="resistenciaAgua">Resistência à água (m)</label><input id="resistenciaAgua" type="number" min="0"></div></div>
+        <div class="campo"><label for="descricao">Descrição</label><textarea id="descricao"></textarea></div>
+        <div class="linha3"><div class="campo"><label for="corCaixa">Caixa</label><input id="corCaixa" type="color" value="#c9ccd1"></div><div class="campo"><label for="corMostrador">Mostrador</label><input id="corMostrador" type="color" value="#1b1f2a"></div><div class="campo"><label for="corPulseira">Pulseira</label><input id="corPulseira" type="color" value="#2b2b2b"></div></div>
+        <div class="campo"><label for="faixa">Classificação (faixa de preço)</label><select id="faixa"><option value="BASICO">Básico</option><option value="MEDIO" selected>Médio</option><option value="LUXO">Luxo</option></select></div>
+        <div class="campo"><label for="imagens">Fotos: uma URL por linha, a primeira é a capa (ex.: img/relogios/rolex-explorer/1.png). Sem fotos, o relógio é desenhado.</label><textarea id="imagens" rows="3" spellcheck="false"></textarea></div>
+        <div class="campo" id="blocoQtd"><label for="quantidade">Estoque inicial</label><input id="quantidade" type="number" min="0" value="0"></div>
+        <button class="btn" type="submit" id="salvar">Salvar produto</button>
+        <button class="btn btn--claro" type="button" id="limpar">Limpar</button>
+        <div id="msg" class="msg" role="alert"></div>
+      </form>
+    </section>
+    <section>
+      <div class="campo"><label for="filtro">Filtrar por nome ou referência</label><input id="filtro" type="search"></div>
+      <div class="tabela-wrap"><table class="tabela">
+        <thead><tr><th>Relógio</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Situação</th><th></th></tr></thead>
+        <tbody id="tabela"></tbody></table></div>
+    </section>
+  </div>
+</div>
+</main>
+<div id="rodape"></div>
+</body>
+</html>

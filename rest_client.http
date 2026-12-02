@@ -1,0 +1,833 @@
+############################################################################
+# KRONO - testes de integracao da API
+#
+# Como usar (extensao "REST Client" do VS Code):
+#   1. cd backend  ->  npm run seed  (banco limpo, com os dados de exemplo)
+#   2. npm start   (API em http://localhost:3000)
+#   3. Rode as requisicoes DE CIMA PARA BAIXO, clicando em "Send Request".
+#      Os logins ficam com nome (@name) e o token entra sozinho nas
+#      requisicoes seguintes: nao precisa copiar e colar nada.
+#
+# O numero entre colchetes no titulo e o status HTTP esperado.
+# Para rodar de novo do zero, rode o seed outra vez.
+############################################################################
+
+@host = http://localhost:3000
+@json = application/json
+
+@tokenAdmin = {{loginAdmin.response.body.$.token}}
+@tokenCliente = {{loginCliente.response.body.$.token}}
+
+
+############################################################################
+# 1. SERVIDOR E LOGIN
+############################################################################
+
+### [200] API no ar
+GET {{host}}/
+
+### [200] Login do administrador
+# @name loginAdmin
+POST {{host}}/login
+Content-Type: {{json}}
+
+{ "email": "admin@krono.com.br", "senha": "Admin@123" }
+
+### [200] Login do cliente
+# @name loginCliente
+POST {{host}}/login
+Content-Type: {{json}}
+
+{ "email": "cliente@teste.com", "senha": "Cliente@123" }
+
+### [401] Login com senha errada
+POST {{host}}/login
+Content-Type: {{json}}
+
+{ "email": "cliente@teste.com", "senha": "errada" }
+
+### [400] Login sem preencher os campos
+POST {{host}}/login
+Content-Type: {{json}}
+
+{ }
+
+
+############################################################################
+# 2. CADASTRO DE CLIENTE (publico)
+############################################################################
+
+### [201] Criar conta (CPF valido + endereco obrigatorio)
+# @name novoCliente
+POST {{host}}/usuarios
+Content-Type: {{json}}
+
+{
+  "nome": "Maria Souza",
+  "email": "maria@teste.com",
+  "cpf": "390.533.447-05",
+  "senha": "123456",
+  "telefone": "47988887777",
+  "endereco": { "cep": "88301-000", "rua": "Rua Hercilio Luz", "numero": "50", "bairro": "Centro", "cidade": "Itajai", "uf": "SC" }
+}
+
+### [400] CPF invalido
+POST {{host}}/usuarios
+Content-Type: {{json}}
+
+{
+  "nome": "Teste", "email": "x@teste.com", "cpf": "123.456.789-00", "senha": "123456",
+  "endereco": { "cep": "88301000", "rua": "A", "numero": "1", "bairro": "B", "cidade": "C", "uf": "SC" }
+}
+
+### [409] E-mail ja cadastrado
+POST {{host}}/usuarios
+Content-Type: {{json}}
+
+{
+  "nome": "Repetido", "email": "cliente@teste.com", "cpf": "935.411.347-80", "senha": "123456",
+  "endereco": { "cep": "88301000", "rua": "A", "numero": "1", "bairro": "B", "cidade": "C", "uf": "SC" }
+}
+
+### [400] Cadastro sem endereco
+POST {{host}}/usuarios
+Content-Type: {{json}}
+
+{ "nome": "Sem Endereco", "email": "semend@teste.com", "cpf": "935.411.347-80", "senha": "123456" }
+
+### [400] Senha curta demais
+POST {{host}}/usuarios
+Content-Type: {{json}}
+
+{
+  "nome": "Senha Curta", "email": "curta@teste.com", "cpf": "935.411.347-80", "senha": "123",
+  "endereco": { "cep": "88301000", "rua": "A", "numero": "1", "bairro": "B", "cidade": "C", "uf": "SC" }
+}
+
+
+############################################################################
+# 3. CATALOGO (publico)
+############################################################################
+
+### [200] Listar relogios ativos
+GET {{host}}/produtos
+
+### [200] Consultar relogio por codigo
+GET {{host}}/produtos/6
+
+### [404] Relogio inexistente
+GET {{host}}/produtos/9999
+
+### [200] Buscar por nome, do mais caro para o mais barato
+GET {{host}}/produtos/buscar?nome=rolex&ordem=preco_desc
+
+### [200] Filtrar por faixa de preco (BASICO, MEDIO, LUXO)
+GET {{host}}/produtos/buscar?faixa=LUXO
+
+### [200] Filtrar por categoria e intervalo de preco
+GET {{host}}/produtos/buscar?categoria=4&min=3000&max=80000&ordem=preco_asc
+
+### [200] Filtrar por marca
+GET {{host}}/produtos/buscar?marca=6
+
+### [200] Listar categorias (colecoes)
+GET {{host}}/categorias
+
+### [200] Buscar categoria por nome
+GET {{host}}/categorias/buscar?nome=merg
+
+### [200] Consultar categoria
+GET {{host}}/categorias/1
+
+### [200] Listar marcas
+GET {{host}}/marcas
+
+### [200] Consultar marca
+GET {{host}}/marcas/6
+
+
+############################################################################
+# 4. REGRA DE NEGOCIO: DESCONTOS (publico, o carrinho usa antes do login)
+#    Progressivo: acima de R$ 10.000 -> 10% | acima de R$ 30.000 -> 15%
+#    Depois o cupom (sobre o que sobrou) e por ultimo 5% no PIX.
+############################################################################
+
+### [200] Regras de desconto vigentes
+GET {{host}}/pedidos/regras-desconto
+
+### [200] Simular R$ 5.990 (sem progressivo; mostra quanto falta para 10%)
+POST {{host}}/pedidos/simular
+Content-Type: {{json}}
+
+{ "itens": [ { "codProduto": 2, "quantidade": 1 } ], "formaPagamento": "CARTAO" }
+
+### [200] Simular R$ 16.900 (faixa de 10%)
+POST {{host}}/pedidos/simular
+Content-Type: {{json}}
+
+{ "itens": [ { "codProduto": 5, "quantidade": 1 } ], "formaPagamento": "CARTAO" }
+
+### [200] Simular R$ 54.900 (faixa de 15%)
+POST {{host}}/pedidos/simular
+Content-Type: {{json}}
+
+{ "itens": [ { "codProduto": 6, "quantidade": 1 } ], "formaPagamento": "CARTAO" }
+
+### [200] Simular 15% + cupom BEMVINDO10 + 5% PIX
+POST {{host}}/pedidos/simular
+Content-Type: {{json}}
+
+{ "itens": [ { "codProduto": 6, "quantidade": 1 } ], "formaPagamento": "PIX", "codigoCupom": "BEMVINDO10" }
+
+### [200] Itens repetidos sao somados (2 x R$ 5.990 = R$ 11.980 -> 10%)
+POST {{host}}/pedidos/simular
+Content-Type: {{json}}
+
+{ "itens": [ { "codProduto": 2, "quantidade": 1 }, { "codProduto": 2, "quantidade": 1 } ] }
+
+### [200] Cupom abaixo do valor minimo: simula sem ele e explica em "cupomErro"
+POST {{host}}/pedidos/simular
+Content-Type: {{json}}
+
+{ "itens": [ { "codProduto": 1, "quantidade": 1 } ], "codigoCupom": "KRONO500" }
+
+### [400] Carrinho vazio
+POST {{host}}/pedidos/simular
+Content-Type: {{json}}
+
+{ "itens": [] }
+
+### [400] Forma de pagamento invalida
+POST {{host}}/pedidos/simular
+Content-Type: {{json}}
+
+{ "itens": [ { "codProduto": 1, "quantidade": 1 } ], "formaPagamento": "CHEQUE" }
+
+### [404] Produto inexistente no carrinho
+POST {{host}}/pedidos/simular
+Content-Type: {{json}}
+
+{ "itens": [ { "codProduto": 9999, "quantidade": 1 } ] }
+
+### [200] Validar cupom no carrinho
+POST {{host}}/cupons/validar
+Content-Type: {{json}}
+
+{ "codigo": "BEMVINDO10", "subtotal": 48900, "formaPagamento": "PIX" }
+
+### [400] Cupom inexistente
+POST {{host}}/cupons/validar
+Content-Type: {{json}}
+
+{ "codigo": "NAOEXISTE", "subtotal": 48900 }
+
+### [400] Cupom abaixo do valor minimo (KRONO500 exige R$ 20.000)
+POST {{host}}/cupons/validar
+Content-Type: {{json}}
+
+{ "codigo": "KRONO500", "subtotal": 5000 }
+
+
+############################################################################
+# 5. AREA DO CLIENTE (precisa de token)
+############################################################################
+
+### [401] Sem token
+GET {{host}}/usuarios/perfil
+
+### [401] Token invalido
+GET {{host}}/usuarios/perfil
+Authorization: Bearer token-falso
+
+### [200] Perfil do cliente logado
+GET {{host}}/usuarios/perfil
+Authorization: Bearer {{tokenCliente}}
+
+### [200] Consultar o proprio cadastro
+GET {{host}}/usuarios/2
+Authorization: Bearer {{tokenCliente}}
+
+### [403] Cliente tentando ver o cadastro de outra pessoa
+GET {{host}}/usuarios/1
+Authorization: Bearer {{tokenCliente}}
+
+### [403] Cliente tentando listar todos os usuarios (so admin)
+GET {{host}}/usuarios
+Authorization: Bearer {{tokenCliente}}
+
+### [200] Atualizar o proprio cadastro completo (PUT)
+PUT {{host}}/usuarios/2
+Authorization: Bearer {{tokenCliente}}
+Content-Type: {{json}}
+
+{ "nome": "Cliente Demonstracao", "email": "cliente@teste.com", "cpf": "111.444.777-35", "telefone": "47911112222" }
+
+### [200] Atualizar so o telefone (PATCH)
+PATCH {{host}}/usuarios/2
+Authorization: Bearer {{tokenCliente}}
+Content-Type: {{json}}
+
+{ "telefone": "47999990000" }
+
+### [400] PUT sem os campos obrigatorios
+PUT {{host}}/usuarios/2
+Authorization: Bearer {{tokenCliente}}
+Content-Type: {{json}}
+
+{ "telefone": "47999990000" }
+
+### [200] Meus enderecos
+GET {{host}}/enderecos
+Authorization: Bearer {{tokenCliente}}
+
+### [201] Novo endereco
+# @name novoEndereco
+POST {{host}}/enderecos
+Authorization: Bearer {{tokenCliente}}
+Content-Type: {{json}}
+
+{ "cep": "01310-100", "rua": "Avenida Paulista", "numero": "1000", "bairro": "Bela Vista", "cidade": "Sao Paulo", "uf": "SP" }
+
+### [200] Atualizar endereco completo (PUT)
+PUT {{host}}/enderecos/{{novoEndereco.response.body.$.codEndereco}}
+Authorization: Bearer {{tokenCliente}}
+Content-Type: {{json}}
+
+{ "cep": "01310100", "rua": "Avenida Paulista", "numero": "1500", "complemento": "Sala 12", "bairro": "Bela Vista", "cidade": "Sao Paulo", "uf": "SP" }
+
+### [200] Tornar endereco principal (PATCH)
+PATCH {{host}}/enderecos/{{novoEndereco.response.body.$.codEndereco}}
+Authorization: Bearer {{tokenCliente}}
+Content-Type: {{json}}
+
+{ "principal": true }
+
+### [400] Endereco sem campos obrigatorios
+POST {{host}}/enderecos
+Authorization: Bearer {{tokenCliente}}
+Content-Type: {{json}}
+
+{ "cep": "01310100" }
+
+### [201] Endereco extra (sera apagado logo abaixo)
+# @name enderecoExtra
+POST {{host}}/enderecos
+Authorization: Bearer {{tokenCliente}}
+Content-Type: {{json}}
+
+{ "cep": "88200000", "rua": "Rua Coronel Buchele", "numero": "7", "bairro": "Centro", "cidade": "Tijucas", "uf": "SC" }
+
+### [200] Apagar endereco sem pedidos
+DELETE {{host}}/enderecos/{{enderecoExtra.response.body.$.codEndereco}}
+Authorization: Bearer {{tokenCliente}}
+
+
+############################################################################
+# 6. PEDIDOS DO CLIENTE (transacao: confere estoque, calcula descontos,
+#    grava pedido + itens, baixa o estoque, conta o cupom e cria a entrega)
+############################################################################
+
+### [201] Fechar pedido de luxo no PIX com cupom (15% + cupom + PIX)
+# @name pedidoLuxo
+POST {{host}}/pedidos
+Authorization: Bearer {{tokenCliente}}
+Content-Type: {{json}}
+
+{
+  "codEndereco": {{novoEndereco.response.body.$.codEndereco}},
+  "formaPagamento": "PIX",
+  "codigoCupom": "BEMVINDO10",
+  "itens": [ { "codProduto": 6, "quantidade": 1 } ]
+}
+
+### [201] Fechar pedido no boleto (sem desconto)
+# @name pedidoBoleto
+POST {{host}}/pedidos
+Authorization: Bearer {{tokenCliente}}
+Content-Type: {{json}}
+
+{
+  "codEndereco": {{novoEndereco.response.body.$.codEndereco}},
+  "formaPagamento": "BOLETO",
+  "itens": [ { "codProduto": 1, "quantidade": 2 } ]
+}
+
+### [409] Estoque insuficiente
+POST {{host}}/pedidos
+Authorization: Bearer {{tokenCliente}}
+Content-Type: {{json}}
+
+{ "codEndereco": {{novoEndereco.response.body.$.codEndereco}}, "formaPagamento": "CARTAO", "itens": [ { "codProduto": 12, "quantidade": 99 } ] }
+
+### [400] Pedido sem endereco
+POST {{host}}/pedidos
+Authorization: Bearer {{tokenCliente}}
+Content-Type: {{json}}
+
+{ "formaPagamento": "CARTAO", "itens": [ { "codProduto": 1, "quantidade": 1 } ] }
+
+### [404] Endereco de outra pessoa
+POST {{host}}/pedidos
+Authorization: Bearer {{tokenCliente}}
+Content-Type: {{json}}
+
+{ "codEndereco": 1, "formaPagamento": "CARTAO", "itens": [ { "codProduto": 1, "quantidade": 1 } ] }
+
+### [400] Quantidade invalida
+POST {{host}}/pedidos
+Authorization: Bearer {{tokenCliente}}
+Content-Type: {{json}}
+
+{ "codEndereco": {{novoEndereco.response.body.$.codEndereco}}, "formaPagamento": "CARTAO", "itens": [ { "codProduto": 1, "quantidade": -1 } ] }
+
+### [200] Historico do cliente
+GET {{host}}/pedidos/meus-pedidos
+Authorization: Bearer {{tokenCliente}}
+
+### [200] Consultar o proprio pedido
+GET {{host}}/pedidos/{{pedidoLuxo.response.body.$.codPedido}}
+Authorization: Bearer {{tokenCliente}}
+
+### [403] Cliente tentando listar todos os pedidos (so admin)
+GET {{host}}/pedidos
+Authorization: Bearer {{tokenCliente}}
+
+### [409] Endereco com pedido nao pode ser apagado
+DELETE {{host}}/enderecos/{{novoEndereco.response.body.$.codEndereco}}
+Authorization: Bearer {{tokenCliente}}
+
+
+############################################################################
+# 7. ADMIN: USUARIOS
+############################################################################
+
+### [200] Listar usuarios
+GET {{host}}/usuarios
+Authorization: Bearer {{tokenAdmin}}
+
+### [200] Buscar usuario por nome
+GET {{host}}/usuarios/buscar?nome=maria
+Authorization: Bearer {{tokenAdmin}}
+
+### [200] Consultar usuario
+GET {{host}}/usuarios/{{novoCliente.response.body.$.codUsuario}}
+Authorization: Bearer {{tokenAdmin}}
+
+### [409] Usuario com pedidos nao pode ser apagado
+DELETE {{host}}/usuarios/2
+Authorization: Bearer {{tokenAdmin}}
+
+### [200] Apagar usuario sem pedidos
+DELETE {{host}}/usuarios/{{novoCliente.response.body.$.codUsuario}}
+Authorization: Bearer {{tokenAdmin}}
+
+
+############################################################################
+# 8. ADMIN: PEDIDOS E ENTREGAS
+############################################################################
+
+### [200] Todos os pedidos
+GET {{host}}/pedidos
+Authorization: Bearer {{tokenAdmin}}
+
+### [200] Consultar qualquer pedido
+GET {{host}}/pedidos/{{pedidoBoleto.response.body.$.codPedido}}
+Authorization: Bearer {{tokenAdmin}}
+
+### [409] Boleto nao pago: a entrega nao pode sair
+PATCH {{host}}/entregas/{{pedidoBoleto.response.body.$.entrega.codEntrega}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "status": "EM_TRANSITO" }
+
+### [200] Confirmar pagamento do pedido de luxo
+PATCH {{host}}/pedidos/{{pedidoLuxo.response.body.$.codPedido}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "status": "PAGO" }
+
+### [400] Status de pedido invalido
+PUT {{host}}/pedidos/{{pedidoLuxo.response.body.$.codPedido}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "status": "ENVIADO" }
+
+### [200] Listar entregas
+GET {{host}}/entregas
+Authorization: Bearer {{tokenAdmin}}
+
+### [200] Consultar entrega
+GET {{host}}/entregas/{{pedidoLuxo.response.body.$.entrega.codEntrega}}
+Authorization: Bearer {{tokenAdmin}}
+
+### [200] Despachar a entrega (PATCH)
+PATCH {{host}}/entregas/{{pedidoLuxo.response.body.$.entrega.codEntrega}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "status": "EM_TRANSITO", "transportadora": "Brink's Segurados", "codigoRastreio": "BR123456789AP", "previsaoEntrega": "2026-12-20" }
+
+### [400] Data de previsao invalida
+PATCH {{host}}/entregas/{{pedidoLuxo.response.body.$.entrega.codEntrega}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "previsaoEntrega": "20/12/2026" }
+
+### [200] Marcar como entregue (PUT)
+PUT {{host}}/entregas/{{pedidoLuxo.response.body.$.entrega.codEntrega}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "status": "ENTREGUE", "transportadora": "Brink's Segurados", "codigoRastreio": "BR123456789AP" }
+
+### [409] Pedido ja entregue nao pode ser cancelado
+PATCH {{host}}/pedidos/{{pedidoLuxo.response.body.$.codPedido}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "status": "CANCELADO" }
+
+### [409] Pedido nao cancelado nao pode ser apagado
+DELETE {{host}}/pedidos/{{pedidoLuxo.response.body.$.codPedido}}
+Authorization: Bearer {{tokenAdmin}}
+
+### [409] Pedido que ja tem entrega nao recebe outra
+POST {{host}}/entregas
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "codPedido": {{pedidoLuxo.response.body.$.codPedido}} }
+
+### [200] Apagar a entrega do pedido de luxo
+DELETE {{host}}/entregas/{{pedidoLuxo.response.body.$.entrega.codEntrega}}
+Authorization: Bearer {{tokenAdmin}}
+
+### [201] Criar a entrega de novo
+POST {{host}}/entregas
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "codPedido": {{pedidoLuxo.response.body.$.codPedido}}, "status": "PREPARANDO", "transportadora": "Brink's Segurados", "previsaoEntrega": "2026-12-22" }
+
+### [200] Cancelar o pedido no boleto (devolve os itens ao estoque)
+PATCH {{host}}/pedidos/{{pedidoBoleto.response.body.$.codPedido}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "status": "CANCELADO" }
+
+### [409] Pedido cancelado nao pode ser reaberto
+PATCH {{host}}/pedidos/{{pedidoBoleto.response.body.$.codPedido}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "status": "PAGO" }
+
+### [409] Entrega de pedido cancelado fica congelada
+PATCH {{host}}/entregas/{{pedidoBoleto.response.body.$.entrega.codEntrega}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "status": "EM_TRANSITO" }
+
+### [200] Apagar pedido cancelado
+DELETE {{host}}/pedidos/{{pedidoBoleto.response.body.$.codPedido}}
+Authorization: Bearer {{tokenAdmin}}
+
+### [404] Pedido apagado nao existe mais
+GET {{host}}/pedidos/{{pedidoBoleto.response.body.$.codPedido}}
+Authorization: Bearer {{tokenAdmin}}
+
+
+############################################################################
+# 9. ADMIN: RELOGIOS
+############################################################################
+
+### [200] Todos os relogios, inclusive inativos
+GET {{host}}/produtos/admin/todos
+Authorization: Bearer {{tokenAdmin}}
+
+### [403] Cliente tentando cadastrar relogio
+POST {{host}}/produtos
+Authorization: Bearer {{tokenCliente}}
+Content-Type: {{json}}
+
+{ "nome": "Nao Pode", "referencia": "XX-0000", "codCategoria": 1, "codMarca": 1, "preco": 100 }
+
+### [201] Cadastrar relogio (ja cria o estoque inicial)
+# @name novoProduto
+POST {{host}}/produtos
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{
+  "nome": "Hamilton Khaki Field Auto 42",
+  "referencia": "FW-HAM-02",
+  "codCategoria": 1,
+  "codMarca": 2,
+  "faixa": "MEDIO",
+  "preco": 7490,
+  "quantidade": 5,
+  "movimento": "AUTOMATICO",
+  "materialCaixa": "Aco inoxidavel",
+  "diametroMm": 42,
+  "resistenciaAgua": 100,
+  "imagens": [ "img/relogios/hamilton-khaki-field/1.png" ]
+}
+
+### [409] Referencia repetida
+POST {{host}}/produtos
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "nome": "Copia", "referencia": "FW-HAM-02", "codCategoria": 1, "codMarca": 2, "preco": 100 }
+
+### [400] Faixa invalida
+POST {{host}}/produtos
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "nome": "Errado", "referencia": "XX-0002", "codCategoria": 1, "codMarca": 2, "preco": 100, "faixa": "PREMIUM" }
+
+### [400] Preco invalido
+POST {{host}}/produtos
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "nome": "Errado", "referencia": "XX-0003", "codCategoria": 1, "codMarca": 2, "preco": -10 }
+
+### [200] Atualizar relogio completo (PUT)
+PUT {{host}}/produtos/{{novoProduto.response.body.$.codProduto}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "nome": "Hamilton Khaki Field Auto 42 II", "referencia": "FW-HAM-02", "codCategoria": 1, "codMarca": 2, "preco": 7990 }
+
+### [200] Mudar so o preco e a faixa (PATCH)
+PATCH {{host}}/produtos/{{novoProduto.response.body.$.codProduto}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "preco": 12500, "faixa": "LUXO" }
+
+### [200] Apagar relogio ja vendido (so desativa, o historico fica)
+DELETE {{host}}/produtos/1
+Authorization: Bearer {{tokenAdmin}}
+
+
+############################################################################
+# 10. ADMIN: ESTOQUE
+############################################################################
+
+### [200] Listar estoque
+GET {{host}}/estoque
+Authorization: Bearer {{tokenAdmin}}
+
+### [200] Consultar estoque
+GET {{host}}/estoque/{{novoProduto.response.body.$.estoque.codEstoque}}
+Authorization: Bearer {{tokenAdmin}}
+
+### [201] Entrada de mercadoria
+POST {{host}}/estoque
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "codProduto": {{novoProduto.response.body.$.codProduto}}, "tipo": "ENTRADA", "quantidade": 5 }
+
+### [201] Saida de mercadoria
+POST {{host}}/estoque
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "codProduto": {{novoProduto.response.body.$.codProduto}}, "tipo": "SAIDA", "quantidade": 2 }
+
+### [400] Saida maior que o saldo
+POST {{host}}/estoque
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "codProduto": {{novoProduto.response.body.$.codProduto}}, "tipo": "SAIDA", "quantidade": 999 }
+
+### [200] Ajustar saldo e minimo (PUT)
+PUT {{host}}/estoque/{{novoProduto.response.body.$.estoque.codEstoque}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "quantidade": 10, "quantidadeMinima": 2 }
+
+### [200] Ajustar so o minimo (PATCH)
+PATCH {{host}}/estoque/{{novoProduto.response.body.$.estoque.codEstoque}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "quantidadeMinima": 3 }
+
+### [200] Apagar a linha de estoque
+DELETE {{host}}/estoque/{{novoProduto.response.body.$.estoque.codEstoque}}
+Authorization: Bearer {{tokenAdmin}}
+
+### [200] Apagar relogio nunca vendido (sai do banco)
+DELETE {{host}}/produtos/{{novoProduto.response.body.$.codProduto}}
+Authorization: Bearer {{tokenAdmin}}
+
+
+############################################################################
+# 11. ADMIN: CATEGORIAS, MARCAS E CUPONS
+############################################################################
+
+### [201] Nova categoria
+# @name novaCategoria
+POST {{host}}/categorias
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "nome": "Vintage", "descricao": "Reedicoes historicas" }
+
+### [409] Categoria com nome repetido
+POST {{host}}/categorias
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "nome": "Vintage" }
+
+### [200] Atualizar categoria (PUT)
+PUT {{host}}/categorias/{{novaCategoria.response.body.$.codCategoria}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "nome": "Vintage", "descricao": "Reedicoes de modelos classicos" }
+
+### [200] Atualizar categoria (PATCH)
+PATCH {{host}}/categorias/{{novaCategoria.response.body.$.codCategoria}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "descricao": "Heritage" }
+
+### [409] Categoria com relogios nao pode ser apagada
+DELETE {{host}}/categorias/1
+Authorization: Bearer {{tokenAdmin}}
+
+### [200] Apagar categoria vazia
+DELETE {{host}}/categorias/{{novaCategoria.response.body.$.codCategoria}}
+Authorization: Bearer {{tokenAdmin}}
+
+### [201] Nova marca
+# @name novaMarca
+POST {{host}}/marcas
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "nome": "Krono Atelier", "pais": "Brasil", "descricao": "Marca propria" }
+
+### [200] Atualizar marca (PUT)
+PUT {{host}}/marcas/{{novaMarca.response.body.$.codMarca}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "nome": "Krono Atelier", "pais": "Brasil", "descricao": "Marca propria da loja" }
+
+### [200] Atualizar marca (PATCH)
+PATCH {{host}}/marcas/{{novaMarca.response.body.$.codMarca}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "pais": "Brasil (SC)" }
+
+### [409] Marca com relogios nao pode ser apagada
+DELETE {{host}}/marcas/1
+Authorization: Bearer {{tokenAdmin}}
+
+### [200] Apagar marca sem relogios
+DELETE {{host}}/marcas/{{novaMarca.response.body.$.codMarca}}
+Authorization: Bearer {{tokenAdmin}}
+
+### [200] Listar cupons
+GET {{host}}/cupons
+Authorization: Bearer {{tokenAdmin}}
+
+### [200] Buscar cupom
+GET {{host}}/cupons/buscar?nome=krono
+Authorization: Bearer {{tokenAdmin}}
+
+### [200] Consultar cupom
+GET {{host}}/cupons/2
+Authorization: Bearer {{tokenAdmin}}
+
+### [201] Novo cupom
+# @name novoCupom
+POST {{host}}/cupons
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "codigo": "natal15", "tipo": "PERCENTUAL", "valor": 15, "valorMinimo": 10000, "validade": "2026-12-31", "usosMaximos": 50 }
+
+### [400] Cupom percentual acima de 100%
+POST {{host}}/cupons
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "codigo": "ERRADO", "tipo": "PERCENTUAL", "valor": 150 }
+
+### [200] Atualizar cupom (PUT)
+PUT {{host}}/cupons/{{novoCupom.response.body.$.codCupom}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "codigo": "NATAL15", "tipo": "PERCENTUAL", "valor": 15, "valorMinimo": 15000, "validade": "2026-12-31", "usosMaximos": 30 }
+
+### [200] Desativar cupom (PATCH)
+PATCH {{host}}/cupons/{{novoCupom.response.body.$.codCupom}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: {{json}}
+
+{ "ativo": false }
+
+### [400] Cupom inativo nao vale no carrinho
+POST {{host}}/cupons/validar
+Content-Type: {{json}}
+
+{ "codigo": "NATAL15", "subtotal": 20000 }
+
+### [409] Cupom ja usado em pedido nao pode ser apagado
+DELETE {{host}}/cupons/1
+Authorization: Bearer {{tokenAdmin}}
+
+### [200] Apagar cupom nunca usado
+DELETE {{host}}/cupons/{{novoCupom.response.body.$.codCupom}}
+Authorization: Bearer {{tokenAdmin}}
+
+
+############################################################################
+# 12. ADMIN: RELATORIOS (alimentam os graficos do painel)
+############################################################################
+
+### [200] Vendas (faturamento por mes, por categoria, mais vendidos)
+GET {{host}}/relatorios/vendas
+Authorization: Bearer {{tokenAdmin}}
+
+### [200] Estoque (saldo por relogio e alertas de reposicao)
+GET {{host}}/relatorios/estoque
+Authorization: Bearer {{tokenAdmin}}
+
+### [403] Cliente tentando ver relatorios
+GET {{host}}/relatorios/vendas
+Authorization: Bearer {{tokenCliente}}
+
+
+############################################################################
+# 13. ERROS GERAIS
+############################################################################
+
+### [404] Rota que nao existe
+GET {{host}}/rota-inexistente
+
+### [400] JSON mal escrito no corpo
+POST {{host}}/login
+Content-Type: {{json}}
+
+{ "email": "admin@krono.com.br", "senha": }

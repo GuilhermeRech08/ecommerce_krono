@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relógios | Krono</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<script src="../js/config.js" defer></script>
+<script src="../js/api.js" defer></script>
+<script src="../js/catalogo.js" defer></script>
+</head>
+<body data-pagina="catalogo">
+<div id="topo"></div>
+<main>
+<div class="wrap">
+  <div class="migalha"><h1>Loja Krono</h1><span id="migalhaSub">Todos os relógios</span></div>
+  <nav class="abas-loja" id="abas" aria-label="Coleções"><a href="catalogo.html" class="ativo" data-cat="">Todos</a></nav>
+  <form class="ferramentas" id="filtros" role="search" onsubmit="return false">
+    <label class="sr" for="fNome">Buscar por nome</label><input id="fNome" type="search" placeholder="Buscar relógio…">
+    <label class="sr" for="fMarca">Marca</label><select id="fMarca"><option value="">Todas as marcas</option></select>
+    <label class="sr" for="fFaixa">Classificação</label><select id="fFaixa"><option value="">Todas as faixas</option><option value="BASICO">Básico</option><option value="MEDIO">Médio</option><option value="LUXO">Luxo</option></select>
+    <label class="sr" for="fOrdem">Ordenar por</label><select id="fOrdem"><option value="nome">Ordenar: nome</option><option value="preco_asc">Ordenar: menor preço</option><option value="preco_desc">Ordenar: maior preço</option></select>
+    <span class="contagem" id="contagem" aria-live="polite"></span>
+  </form>
+  <div class="grade" id="lista" aria-live="polite"></div>
+</div>
+</main>
+<div id="rodape"></div>
+</body>
+</html>

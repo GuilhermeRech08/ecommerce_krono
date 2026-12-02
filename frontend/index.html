@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relógios de alto padrão | Krono</title>
+<meta name="description" content="Relógios de alto padrão autenticados, com frete segurado grátis e 5% de desconto no PIX.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/style.css">
+<script src="./js/config.js" defer></script>
+<script src="./js/api.js" defer></script>
+<script src="./js/index.js" defer></script>
+</head>
+<body data-pagina="home">
+<div id="topo"></div>
+<main>
+
+  <!-- HERO: texto a esquerda, relogio em destaque sobre preto a direita -->
+  <section class="hero" aria-label="Destaque da coleção">
+    <div class="hero__texto">
+      <span class="hero__edicao">Coleção 001 — Inverno 2026</span>
+      <h1>Feito para durar gerações</h1>
+      <p>Relógios mecânicos de manufaturas independentes, autenticados por relojoeiro e entregues com seguro na sua porta.</p>
+      <div class="hero__botoes">
+        <a class="btn" href="html/catalogo.html">Comprar agora</a>
+        <a class="btn btn--claro" href="#colecoes">Ver coleções</a>
+      </div>
+    </div>
+    <div class="hero__palco" id="palco">
+      <div class="hero__fundo" aria-hidden="true">001</div>
+      <div class="hero__seletor" id="seletor" role="tablist" aria-label="Relógios em destaque"></div>
+      <div class="hero__legenda" id="legenda"></div>
+    </div>
+  </section>
+
+  <div class="letreiro" aria-hidden="true"><div class="letreiro__trilho" id="letreiro"></div></div>
+
+  <!-- LOJA: mesma grade da pagina de catalogo, com abas por colecao -->
+  <section class="wrap" aria-labelledby="tLoja">
+    <div class="migalha"><h1 id="tLoja">Loja Krono</h1><span id="migalhaSub">Destaques da semana</span></div>
+    <nav class="abas-loja" id="abasHome" aria-label="Filtrar destaques por coleção"><a href="#" class="ativo" data-cat="">Todos</a></nav>
+    <div class="grade" id="destaques" aria-live="polite"></div>
+    <div style="text-align:center;padding-bottom:80px"><a class="btn btn--claro" href="html/catalogo.html">Ver todos os relógios</a></div>
+  </section>
+
+  <!-- COLECOES -->
+  <section id="colecoes" aria-labelledby="tColecoes">
+    <div class="wrap"><div class="secao__cab"><h2 id="tColecoes">Coleções</h2><a href="html/catalogo.html">Ver loja completa</a></div></div>
+    <div class="colecoes" id="listaColecoes"></div>
+  </section>
+
+  <!-- EDITORIAL / LOOKBOOK -->
+  <section class="editorial" id="lookbook" aria-labelledby="tLook" style="margin-top:96px">
+    <div class="editorial__img" id="lookImgs"></div>
+    <div class="editorial__texto">
+      <span class="nota" style="color:#8a8a8a">Coleção 001 · Lookbook</span>
+      <div>
+        <h2 id="tLook">Campo aberto.<br>Ponteiro firme.</h2>
+        <p style="margin-top:20px">Herdeiros dos relógios de campanha: mostrador de leitura imediata, caixa sem exageros e pulseira de lona. Do Timex de todo dia ao Rolex que subiu o Everest, três field watches escolhidos pelo nosso relojoeiro.</p>
+      </div>
+      <ul class="editorial__lista" id="lookLista"></ul>
+      <a class="btn btn--contorno-claro" href="html/catalogo.html" id="lookBtn" style="align-self:flex-start">Comprar o lookbook</a>
+    </div>
+  </section>
+
+  <!-- MARCAS -->
+  <section class="wrap secao" id="marcas" aria-labelledby="tMarcas" style="padding-top:96px">
+    <div class="secao__cab"><h2 id="tMarcas">Manufaturas</h2><span class="nota">Distribuidor autorizado</span></div>
+    <div class="marcas" id="listaMarcas"></div>
+  </section>
+
+  <!-- SERVICOS -->
+  <section class="servicos" id="servicos" aria-label="Serviços">
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>
+      <b>Frete segurado grátis</b><p>Entrega por transportadora de valores, com seguro integral, para todo o Brasil.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>
+      <b>Revisão gratuita</b><p>No primeiro ano, limpeza, lubrificação e ajuste de precisão sem custo.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+      <b>Autenticidade</b><p>Cada peça sai com certificado assinado e número de série conferido.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="6" width="18" height="12"/><path d="M3 10h18"/></svg>
+      <b>5% off no PIX</b><p>Desconto aplicado no fechamento, somado a qualquer cupom válido.</p></div>
+  </section>
+
+  <!-- CUPOM -->
+  <section class="promo" aria-label="Cupom de primeira compra">
+    <div><h2>Primeira compra?</h2><p>Use o cupom <b>BEMVINDO10</b> e ganhe 10% em pedidos acima de R$ 5.000,00.</p></div>
+    <a class="btn" href="html/cadastro.html">Criar conta</a>
+  </section>
+
+</main>
+<div id="rodape"></div>
+</body>
+</html>
